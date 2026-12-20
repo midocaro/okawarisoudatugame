@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>給食おかわり！チキンレース v2.0</title>
+  <style>
+    :root {
+      --bg: #241911;
+      --panel: #362519;
+      --card-bg: #fff9ec;
+      --text-main: #fff8eb;
+      --text-dark: #2c1e12;
+      --gold: #ffbe3b;
+      --go-color: #2176ff;
+      --back-color: #e63946;
+      --safe-color: #2a9d8f;
+      --warn-color: #ff9f1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input[type="text"], input[type="number"], textarea {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: radial-gradient(circle at top, #4d321d 0%, var(--bg) 72%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: rgba(0, 0, 0, 0.35);
+      border-bottom: 2px solid rgba(255, 190, 59, 0.4);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
+      color: var(--gold);
+      letter-spacing: 0.03em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255, 190, 59, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.92rem;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 14px 16px 24px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 共通ボックス */
+    .panel-box {
+      background: var(--panel);
+      border: 2px solid rgba(255, 190, 59, 0.45);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      margin: 10px auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-box h2 {
+      margin: 0 0 14px;
+      color: var(--gold);
+      text-align: center;
+      font-size: 1.5rem;
+    }
+
+    /* ホーム画面 */
+    .home-box {
+      background: var(--panel);
+      border: 3px solid rgba(255, 190, 59, 0.55);
+      border-radius: 24px;
+      padding: 40px 28px;
+      max-width: 680px;
+      width: 100%;
+      margin: auto;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .home-icon {
+      font-size: 4.5rem;
+      margin-bottom: 10px;
+    }
+
+    .home-title {
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      color: var(--gold);
+      margin: 0 0 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .home-sub {
+      font-size: 1.05rem;
+      color: rgba(255, 248, 235, 0.88);
+      margin: 0 0 28px;
+    }
+
+    .home-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      background: linear-gradient(180deg, #ffd166, #e09f2d);
+      color: var(--text-dark);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #a36b11;
+    }
+
+    .start-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #a36b11;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1.12rem;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      border: 2px solid rgba(255, 190, 59, 0.6);
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* アバター共通 */
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      background: linear-gradient(135deg, #6e4f34, #422e1d);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: #fff8eb;
+      text-align: center;
+      line-height: 1.1;
+      padding: 2px;
+      word-break: break-all;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar.sm {
+      width: 44px;
+      height: 44px;
+      font-size: 0.82rem;
+    }
+
+    /* 遊び方画面 */
+    .howto-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .howto-toggle button {
+      padding: 8px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .howto-toggle button.selected {
+      background: var(--gold);
+      color: var(--text-dark);
+      border-color: #fff;
+    }
+
+    .howto-section {
+      margin-bottom: 20px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 16px;
+      border-radius: 14px;
+    }
+
+    .howto-section h3 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tier-label {
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: #ffd166;
+      margin: 12px 0 6px;
+    }
+
+    .card-grid-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mini-card {
+      width: 112px;
+      min-height: 114px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      padding: 6px;
+    }
+
+    .mini-card.food {
+      background: linear-gradient(160deg, #fffdf5, #e6f7ef);
+      border: 3px solid #2a9d8f;
+      color: var(--text-dark);
+    }
+
+    .mini-card.food.big {
+      background: linear-gradient(160deg, #fff8d6, #ffe08a);
+      border: 3px solid #e09f2d;
+    }
+
+    .mini-card.trap {
+      background: linear-gradient(160deg, #fff3bf, #ffe066);
+      border: 3px solid var(--warn-color);
+      color: var(--text-dark);
+      width: 104px;
+      min-height: 100px;
+    }
+
+    .mini-card .m-icon { font-size: 1.75rem; line-height: 1.1; }
+    .mini-card .m-name { font-size: 0.72rem; margin-top: 3px; line-height: 1.25; }
+    .mini-card .m-val { font-size: 1.2rem; margin-top: 3px; color: #1b6b61; }
+    .mini-card.food.big .m-val { color: #b56500; }
+
+    /* 名簿管理画面 */
+    .roster-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      background: rgba(255, 190, 59, 0.18);
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover { background: rgba(255, 190, 59, 0.32); }
+
+    .tool-btn.safe {
+      background: rgba(42, 157, 143, 0.25);
+      border-color: #74c69d;
+      color: #b7e4c7;
+    }
+
+    .tool-btn.danger {
+      background: rgba(230, 57, 70, 0.2);
+      border-color: #ff6b6b;
+      color: #ffccd5;
+    }
+
+    .paste-drawer {
+      display: none;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px dashed rgba(255, 190, 59, 0.6);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .paste-drawer.open { display: block; }
+
+    .paste-drawer textarea {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: #1a140f;
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+
+    .roster-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .roster-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .roster-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .roster-fields input[type="text"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 6px 8px;
+      font-size: 1rem;
+    }
+
+    .roster-card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .mini-btn {
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .mini-btn.del { border-color: rgba(230, 57, 70, 0.7); color: #ffccd5; }
+
+    /* 設定画面 */
+    .setting-row { margin-bottom: 16px; }
+    .setting-row label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 1.05rem; }
+
+    .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .radio-group button {
+      flex: 1;
+      min-width: 110px;
+      padding: 11px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .radio-group button.selected {
+      background: var(--gold);
+      color: var(--text-dark);
+      border-color: #fff;
+    }
+
+    .assign-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .assign-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .assign-card.absent { opacity: 0.48; }
+    .assign-top { display: flex; align-items: center; gap: 10px; }
+
+    .assign-name {
+      font-size: 1.05rem;
+      font-weight: bold;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-pick-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .team-pick-btn {
+      flex: 1;
+      min-width: 50px;
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .team-pick-btn.active {
+      border-color: #fff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+    }
+
+    /* チーム確認・順番決め画面 */
+    .order-teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .order-team-col {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 16px;
+      padding: 14px;
+      border-top: 6px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-team-col input[type="text"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 1.15rem;
+      font-weight: bold;
+      padding: 8px 10px;
+    }
+
+    .order-member-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .order-member-item.tapped {
+      border-color: var(--gold);
+      background: rgba(255, 190, 59, 0.16);
+    }
+
+    .order-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--text-dark);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.95rem;
+    }
+
+    .order-num.unassigned { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+    .order-member-name {
+      flex: 1;
+      font-weight: bold;
+      font-size: 1rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .order-arrows { display: flex; gap: 4px; }
+
+    /* ゲーム画面 */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .trap-status-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .trap-rule-badge { font-size: 0.9rem; color: #ffd166; font-weight: bold; }
+
+    .trap-alert-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: bold;
+    }
+
+    .trap-chip {
+      background: rgba(255, 159, 28, 0.2);
+      border: 2px solid var(--warn-color);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.96rem;
+    }
+
+    .pool-info {
+      font-size: 1.02rem;
+      font-weight: bold;
+      color: #8ce99a;
+      background: rgba(42, 157, 143, 0.16);
+      border: 1px solid rgba(140, 233, 154, 0.45);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .pool-info .pool-num { font-size: 1.3rem; color: #fff; margin-left: 4px; }
+
+    .stage-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin: 12px 0 14px;
+    }
+
+    .card-deck-stack {
+      position: relative;
+      width: 248px;
+      height: 228px;
+      perspective: 900px;
+    }
+
+    .stack-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: #473628;
+      border: 4px solid #8a6830;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .stack-layer-3 { transform: translate(10px, 10px) rotate(3deg); opacity: 0.7; }
+    .stack-layer-2 { transform: translate(5px, 5px) rotate(1.5deg); opacity: 0.85; }
+
+    .deck-count-tag {
+      position: absolute;
+      top: -15px;
+      right: -18px;
+      background: #1f1914;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-display {
+      position: relative;
+      width: 248px;
+      height: 228px;
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border-radius: 20px;
+      border: 6px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      transform-style: preserve-3d;
+      z-index: 2;
+    }
+
+    .card-display.treasure {
+      border-color: #2a9d8f;
+      background: linear-gradient(160deg, #fffdf5, #d8f3dc);
+    }
+
+    .card-display.treasure-big {
+      border-color: #e09f2d;
+      background: linear-gradient(160deg, #fff9d6, #ffe08a);
+    }
+
+    .card-display.trap-warn {
+      border-color: var(--warn-color);
+      background: linear-gradient(160deg, #fff3bf, #ffe066);
+    }
+
+    .card-display.trap-burst {
+      border-color: #d90429;
+      background: linear-gradient(160deg, #ffccd5, #ff4d6d);
+      color: #fff;
+      animation: burstShake 0.45s ease-in-out 2;
+    }
+
+    .card-display.suspense {
+      animation: wobble 0.22s infinite alternate;
+      background: repeating-linear-gradient(
+        45deg,
+        #543723,
+        #543723 12px,
+        #3d2819 12px,
+        #3d2819 24px
+      );
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .card-display.flip-in { animation: flipReveal 0.42s ease-out; }
+
+    @keyframes flipReveal {
+      0% { transform: rotateY(90deg) scale(0.92); opacity: 0.6; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes wobble {
+      from { transform: rotate(-4deg) scale(1.03); }
+      to { transform: rotate(4deg) scale(1.03); }
+    }
+
+    @keyframes burstShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .card-icon { font-size: 3.9rem; line-height: 1.05; }
+    .card-value { font-size: 2.6rem; font-weight: 900; margin: 2px 0; }
+    .card-label { font-size: 1.04rem; font-weight: bold; line-height: 1.25; }
+
+    .action-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 280px;
+      flex: 1;
+      max-width: 540px;
+    }
+
+    .message-box {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border-left: 5px solid var(--gold);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 1.16rem;
+      font-weight: bold;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .main-action-btn {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      color: var(--text-dark);
+      background: linear-gradient(180deg, #ffe066, #f5b942);
+      box-shadow: 0 6px 0 #a36b11;
+    }
+
+    .main-action-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    .main-action-btn.next-round {
+      background: linear-gradient(180deg, #74c69d, #2a9d8f);
+      color: #fff;
+      box-shadow: 0 6px 0 #1b6b61;
+    }
+
+    /* チームパネル */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .team-card {
+      background: var(--panel);
+      border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .team-card.returned { opacity: 0.72; border-color: var(--safe-color); }
+    .team-card.busted { opacity: 0.6; border-color: var(--back-color); background: #3a1c1e; }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .team-name-wrap { display: flex; align-items: center; gap: 8px; }
+
+    .rep-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 7px 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .rep-info { flex: 1; min-width: 0; }
+    .rep-label { font-size: 0.75rem; color: #ffd166; font-weight: bold; }
+
+    .rep-name {
+      font-size: 1.08rem;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .skip-btn {
+      font-size: 0.75rem;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .team-scores {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .team-score-row { display: flex; justify-content: space-between; align-items: baseline; }
+
+    .return-preview {
+      text-align: center;
+      font-size: 0.93rem;
+      font-weight: bold;
+      color: #ffd166;
+      border-top: 1px dashed rgba(255, 255, 255, 0.18);
+      padding-top: 4px;
+    }
+
+    .score-num { font-size: 1.3rem; font-weight: 900; }
+    .score-safe { color: var(--gold); }
+    .score-temp { color: #74c69d; }
+
+    .choice-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .choice-btn {
+      padding: 12px 4px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      border-radius: 12px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      color: #fff;
+      opacity: 0.65;
+      transition: transform 0.1s, opacity 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .choice-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .choice-btn.go { background: var(--go-color); }
+    .choice-btn.back { background: var(--back-color); }
+
+    .solo-bonus-tag {
+      font-size: 0.75rem;
+      font-weight: bold;
+      background: rgba(255, 209, 102, 0.95);
+      color: #2c1e12;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .choice-btn.selected {
+      opacity: 1;
+      border-color: #fff;
+      transform: scale(1.03);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+    }
+
+    .state-banner {
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 1.02rem;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .state-banner.returned { color: #74c69d; }
+    .state-banner.busted { color: #ff6b6b; }
+
+    .history-wrap {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .history-label {
+      flex-shrink: 0;
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .history-pill {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      font-weight: bold;
+    }
+
+    /* 結果画面 */
+    .result-box {
+      background: var(--panel);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 680px;
+      width: 100%;
+      margin: 24px auto;
+      text-align: center;
+    }
+
+    .result-box h2 { font-size: 2rem; color: var(--gold); margin-top: 0; }
+
+    .ranking-list { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .rank-row.first {
+      background: linear-gradient(90deg, rgba(255, 190, 59, 0.35), rgba(255, 190, 59, 0.15));
+      border: 2px solid var(--gold);
+      font-size: 1.45rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 16, 12, 0.95);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>給食おかわり！チキンレース v2.0</h1>
+    <div class="header-controls">
+      <span id="round-badge" class="badge" style="display:none;">第 1 / 3 ラウンド</span>
+      <button id="sound-btn" class="icon-btn" onclick="toggleSound()">🔊 音: ON</button>
+      <button id="home-btn" class="icon-btn" onclick="goHome()" style="display:none;">🏠 ホーム</button>
+      <button id="reset-btn" class="icon-btn" onclick="goSetup()" style="display:none;">⚙ 設定へ</button>
+    </div>
+  </header>
+
+  <!-- 1. ホーム画面 -->
+  <section id="home-screen" class="screen active">
+    <div class="home-box">
+      <div class="home-icon">🍛🍗🍰</div>
+      <h2 class="home-title">給食おかわり！<br>チキンレース</h2>
+      <p class="home-sub" id="home-sub">おかわりするか、ごちそうさまか。ごちそうをねらえ！（全30枚）</p>
+      <div class="home-buttons">
+        <button class="start-btn" onclick="goSetup()">▶ スタート</button>
+        <button class="secondary-btn" onclick="goRoster()">👥 出場者登録（名簿）<span id="home-roster-count"></span></button>
+        <button class="secondary-btn" onclick="goHowTo()">🍽 メニュー一覧（遊び方）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 出場者登録（名簿マスタ）画面 -->
+  <section id="roster-screen" class="screen">
+    <div class="panel-box">
+      <h2>👥 出場者登録（名簿マスタ）</h2>
+      <p style="text-align:center; margin:-6px 0 14px; font-size:0.95rem; color:rgba(255,248,235,0.85);">
+        登録したメンバーはこの端末に自動保存されます。別端末へ移すときは「JSON書き出し／読み込み」を使ってください。
+      </p>
+
+      <div class="roster-toolbar">
+        <div class="toolbar-group">
+          <button class="tool-btn safe" onclick="addRosterMember()">＋ 1人追加</button>
+          <button class="tool-btn" onclick="triggerBulkPhotos()">📷 写真まとめて登録</button>
+          <button class="tool-btn" onclick="togglePasteDrawer()">📋 名前コピペ登録</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="tool-btn" onclick="exportRosterJSON()">💾 JSON書き出し</button>
+          <button class="tool-btn" onclick="triggerImportJSON()">📂 JSON読み込み</button>
+          <button class="tool-btn danger" onclick="clearAllRoster()">🗑 全削除</button>
+        </div>
+      </div>
+
+      <input type="file" id="bulk-photo-input" accept="image/*" multiple style="display:none;" onchange="handleBulkPhotos(event)">
+      <input type="file" id="single-photo-input" accept="image/*" style="display:none;" onchange="handleSinglePhoto(event)">
+      <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="handleImportJSON(event)">
+
+      <div id="paste-drawer" class="paste-drawer">
+        <div style="font-size:0.9rem; margin-bottom:6px; color:#ffd166; font-weight:bold;">
+          1行に1人ずつ名前を貼り付けて「名簿に追加」を押してください。
+        </div>
+        <textarea id="paste-textarea" placeholder="たろう&#10;はなこ&#10;けんた"></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="mini-btn" onclick="togglePasteDrawer()">閉じる</button>
+          <button class="tool-btn safe" onclick="addFromPaste()">名簿に追加</button>
+        </div>
+      </div>
+
+      <div id="roster-count-label" style="font-weight:bold; margin-bottom:8px; color:var(--gold);">登録人数：0人</div>
+      <div id="roster-list" class="roster-list"></div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+        <button class="secondary-btn" style="max-width:240px;" onclick="goHome()">🏠 ホームへ</button>
+        <button class="start-btn" style="max-width:260px;" onclick="goSetup()">▶ スタート（設定へ）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 遊び方・給食メニュー一覧画面 -->
+  <section id="howto-screen" class="screen">
+    <div class="panel-box">
+      <h2 id="howto-title">🍽 給食カード全一覧（合計 30枚）</h2>
+      <div class="howto-toggle" id="howto-trap-toggle">
+        <button type="button" onclick="setTrapCount(2)">ハプニング各2枚（計25枚・やさしい）</button>
+        <button type="button" class="selected" onclick="setTrapCount(3)">ハプニング各3枚（計30枚・スリル）</button>
+      </div>
+
+      <div class="howto-section">
+        <h3>
+          <span id="howto-gem-heading">🍛 給食メニュー（15枚 ／ 出る確率 50%）</span>
+          <span style="color:#ffd166; font-size:0.95rem;">複数ある候補から1つが出ます！</span>
+        </h3>
+        <div class="tier-label">少なめ（1〜4点）</div>
+        <div class="card-grid-preview" id="preview-food-small"></div>
+        <div class="tier-label">ちょうどいい（5〜9点）</div>
+        <div class="card-grid-preview" id="preview-food-mid"></div>
+        <div class="tier-label">ごちそう！（11〜17点）</div>
+        <div class="card-grid-preview" id="preview-food-big"></div>
+      </div>
+
+      <div class="howto-section">
+        <h3>
+          <span id="howto-trap-heading">⚠ ハプニング（6種類からゲームごとに5種類を選ぶ ＝ 15枚 ／ 出る確率 50%）</span>
+          <span style="color:#ffd166; font-size:0.95rem;">同じのが 2回 出るとギブアップ！</span>
+        </h3>
+        <div style="font-size:0.9rem; color:rgba(255,248,235,0.85); margin-bottom:10px;">
+          ※下の6種類の中から、ゲームごとにランダムで5種類が山札に入ります。
+        </div>
+        <div class="card-grid-preview" id="preview-traps"></div>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+        <button class="secondary-btn" style="max-width:240px;" onclick="goHome()">🏠 ホームにもどる</button>
+        <button class="start-btn" style="max-width:240px; margin-top:0;" onclick="goSetup()">▶ スタート（設定へ）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ゲーム設定（1段階目：ルール＋参加者・チーム選択） -->
+  <section id="setup-screen" class="screen">
+    <div class="panel-box">
+      <h2>⚙ ゲーム設定（メンバー＆ルール）</h2>
+
+      <div class="setting-row">
+        <label>チーム数</label>
+        <div class="radio-group" id="team-count-group">
+          <button type="button" onclick="setTeamCount(2)">2チーム</button>
+          <button type="button" class="selected" onclick="setTeamCount(3)">3チーム</button>
+          <button type="button" onclick="setTeamCount(4)">4チーム</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>ラウンド数</label>
+        <div class="radio-group" id="round-count-group">
+          <button type="button" class="selected" onclick="setRoundCount(3)">3ラウンド（短め）</button>
+          <button type="button" onclick="setRoundCount(5)">5ラウンド（標準）</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label>ハプニングの枚数（各種類）</label>
+        <div class="radio-group" id="trap-count-group">
+          <button type="button" onclick="setTrapCount(2)">2枚ずつ（やさしい・計25枚）</button>
+          <button type="button" class="selected" onclick="setTrapCount(3)">3枚ずつ（スリル・計30枚）</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <label style="margin:0;">今日参加する人 ＆ チーム割り当て</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="tool-btn safe" onclick="autoDistributeTeams()">🔀 均等に自動振り分け</button>
+            <button class="tool-btn" onclick="setAllAbsent()">全員お休み</button>
+            <button class="tool-btn" onclick="goRoster()">👥 名簿を編集</button>
+          </div>
+        </div>
+        <div id="assign-area"></div>
+      </div>
+
+      <p style="text-align:center; color:#ffd166; font-weight:bold; margin:8px 0 12px;">
+        ⚠ ルール：ハプニングは6種類から5種類がランダムで登場！同じのが 2回 出るとギブアップ（お皿の給食0点）！
+      </p>
+
+      <button class="start-btn" onclick="goOrderScreen()">決定 → チーム名・順番決めへ</button>
+    </div>
+  </section>
+
+  <!-- 5. チーム確認・順番決め（2段階目） -->
+  <section id="order-screen" class="screen">
+    <div class="panel-box">
+      <h2>🏃 チーム名 ＆ 出場する順番を決めよう</h2>
+      <p style="text-align:center; margin:-6px 0 14px; font-size:0.95rem; color:rgba(255,248,235,0.85);">
+        メンバーを<strong>タップした順（1 → 2 → 3）</strong>か、<strong>↑↓ボタン</strong>で順番を入れ替えられます。
+      </p>
+      <div id="order-teams-grid" class="order-teams-grid"></div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="secondary-btn" style="max-width:240px;" onclick="goSetup()">← 設定にもどる</button>
+        <button class="start-btn" style="max-width:300px;" onclick="startGame()">いただきます！（開始）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ゲーム画面 -->
+  <section id="game-screen" class="screen">
+    <div class="status-strip">
+      <div class="trap-status-wrap">
+        <div class="trap-rule-badge">⚠ 同じハプニングが 2回 出るとギブアップ！</div>
+        <div class="trap-alert-list" id="trap-alert-list">
+          <span>出ているハプニング：なし</span>
+        </div>
+      </div>
+      <div class="pool-info" id="pool-info">🍽 おかわり待ち（単独でごちそうさまなら総取り！）: <span class="pool-num">0</span></div>
+    </div>
+
+    <div class="stage-area">
+      <div class="card-deck-stack">
+        <div class="stack-layer stack-layer-3"></div>
+        <div class="stack-layer stack-layer-2"></div>
+        <span id="deck-count-tag" class="deck-count-tag">🍛 15 / ⚠ 15（計30枚）</span>
+        <div id="card-display" class="card-display">
+          <div class="card-icon">🍽️</div>
+          <div class="card-label">カードをめくって<br>いただきます！</div>
+        </div>
+      </div>
+
+      <div class="action-panel">
+        <div id="message-box" class="message-box">
+          「最初のメニューをめくる」を押してね！
+        </div>
+        <button id="main-action-btn" class="main-action-btn" onclick="handleMainAction()">
+          最初のメニューをめくる！
+        </button>
+      </div>
+    </div>
+
+    <div id="teams-grid" class="teams-grid"></div>
+    <div class="history-wrap">
+      <span class="history-label">出たメニュー</span>
+      <div id="history-bar" class="history-bar"></div>
+    </div>
+  </section>
+
+  <!-- 7. 結果画面 -->
+  <section id="result-screen" class="screen">
+    <div class="result-box">
+      <h2>🏆 結果発表！</h2>
+      <div id="ranking-list" class="ranking-list"></div>
+      <button class="start-btn" onclick="startGame()">もう1回あそぶ</button>
+      <button class="icon-btn" style="margin-top:12px; padding:10px 18px;" onclick="goSetup()">設定を変更する</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "kyushoku_chicken_race_roster_v1";
+
+    const DEFAULT_TEAMS = [
+      { name: "あかチーム", color: "#e63946" },
+      { name: "あおチーム", color: "#2176ff" },
+      { name: "きいろチーム", color: "#f5b942" },
+      { name: "みどりチーム", color: "#2a9d8f" }
+    ];
+
+    // ハプニング候補（6種類の中から各ゲームで5種類がランダムに選ばれる）
+    const ALL_TRAPS = [
+      { id: "stomach", icon: "🤢", label: "おなかが痛い" },
+      { id: "absent", icon: "🏠", label: "欠席しちゃった" },
+      { id: "timeout", icon: "⏰", label: "遅すぎ時間切れ" },
+      { id: "spill", icon: "🥤", label: "こぼしちゃった" },
+      { id: "full", icon: "🫃", label: "おなか一杯" },
+      { id: "overeat", icon: "😫", label: "食べ過ぎ" }
+    ];
+
+    // 給食メニュー（15枠：スプレッドシートの通り、各枠の複数候補からランダムに1つが出る）
+    const FOOD_SLOTS = [
+      // 少なめ（1〜4）
+      {
+        value: 1, tier: "small",
+        choices: [
+          { label: "牛乳", icon: "🥛" },
+          { label: "パン", icon: "🍞" }
+        ]
+      },
+      {
+        value: 2, tier: "small",
+        choices: [
+          { label: "ごはん", icon: "🍚" },
+          { label: "味噌汁", icon: "🥣" }
+        ]
+      },
+      {
+        value: 3, tier: "small",
+        choices: [
+          { label: "卵スープ", icon: "🥣" },
+          { label: "ABCスープ", icon: "🍲" },
+          { label: "オレンジ", icon: "🍊" }
+        ]
+      },
+      {
+        value: 4, tier: "small",
+        choices: [
+          { label: "キムチ鍋スープ", icon: "🍲" },
+          { label: "春雨スープ", icon: "🥣" }
+        ]
+      },
+      // ちょうどいい（5〜9）
+      {
+        value: 5, tier: "mid",
+        choices: [
+          { label: "ゆかり和え", icon: "🥬" },
+          { label: "磯香和え", icon: "🥗" }
+        ]
+      },
+      {
+        value: 5, tier: "mid",
+        choices: [
+          { label: "コールスローサラダ", icon: "🥗" },
+          { label: "チョレギサラダ", icon: "🥬" }
+        ]
+      },
+      {
+        value: 7, tier: "mid",
+        choices: [
+          { label: "中華サラダ", icon: "🥗" },
+          { label: "生揚げの中華煮", icon: "🥘" }
+        ]
+      },
+      {
+        value: 7, tier: "mid",
+        choices: [
+          { label: "肉じゃが", icon: "🥔" },
+          { label: "ホイコーロー", icon: "🥘" }
+        ]
+      },
+      {
+        value: 9, tier: "mid",
+        choices: [
+          { label: "鶏肉のトマトソース", icon: "🍗" },
+          { label: "鶏のから揚げ", icon: "🍗" },
+          { label: "油淋鶏", icon: "🍗" }
+        ]
+      },
+      // ごちそう！（11〜17）
+      {
+        value: 11, tier: "big",
+        choices: [
+          { label: "ヤンニョムチキン", icon: "🍗" },
+          { label: "ハンバーグ", icon: "🥩" },
+          { label: "マカロニグラタン", icon: "🧀" }
+        ]
+      },
+      {
+        value: 11, tier: "big",
+        choices: [
+          { label: "さばの薬味ソース", icon: "🐟" },
+          { label: "カレイの甘酢あんかけ", icon: "🐟" }
+        ]
+      },
+      {
+        value: 13, tier: "big",
+        choices: [
+          { label: "ソフト麺ミートソース", icon: "🍝" },
+          { label: "やきそば", icon: "🍜" }
+        ]
+      },
+      {
+        value: 14, tier: "big",
+        choices: [
+          { label: "キノコピラフホワイトソースかけ", icon: "🍚" },
+          { label: "親子丼", icon: "丼".length ? "🍚" : "🍱" }
+        ]
+      },
+      {
+        value: 15, tier: "big",
+        choices: [
+          { label: "豚キムチ丼", icon: "🍚" },
+          { label: "プルコギ丼", icon: "🥩" }
+        ]
+      },
+      {
+        value: 17, tier: "big",
+        choices: [
+          { label: "カレー", icon: "🍛" },
+          { label: "ドライカレー", icon: "🍛" }
+        ]
+      }
+    ];
+
+    let roster = [];
+    let assignments = {};
+    let teamNames = DEFAULT_TEAMS.map(t => t.name);
+    let orderedTeams = [];
+    let tapSelections = {};
+    let photoTargetId = null;
+
+    let teamCount = 3;
+    let totalRounds = 3;
+    let trapsPerType = 3;
+    let activeTraps = []; // そのゲームで選ばれた5種類のハプニング
+    let currentRound = 1;
+    let teams = [];
+    let deck = [];
+    let drawnTraps = {};
+    let history = [];
+    let leftoverGems = 0;
+    let phase = "firstDraw";
+    let soundOn = true;
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, vol = 0.16) {
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function playGemSound() {
+      playTone(880, 0.12, "triangle", 0);
+      playTone(1174, 0.18, "triangle", 0.08);
+      playTone(1568, 0.25, "sine", 0.16);
+    }
+
+    function playWarnSound() {
+      playTone(300, 0.2, "sawtooth", 0, 0.12);
+      playTone(260, 0.3, "sawtooth", 0.18, 0.12);
+    }
+
+    function playBurstSound() {
+      playTone(140, 0.45, "sawtooth", 0, 0.22);
+      playTone(95, 0.55, "square", 0.08, 0.2);
+      playTone(65, 0.65, "sawtooth", 0.16, 0.2);
+    }
+
+    function playReturnSound() {
+      playTone(523, 0.14, "sine", 0);
+      playTone(659, 0.14, "sine", 0.1);
+      playTone(784, 0.25, "sine", 0.2);
+    }
+
+    function playDrumBeat() {
+      playTone(120, 0.08, "triangle", 0, 0.14);
+      playTone(140, 0.08, "triangle", 0.2, 0.14);
+      playTone(160, 0.08, "triangle", 0.4, 0.16);
+    }
+
+    function playFanfare() {
+      playTone(523, 0.18, "triangle", 0);
+      playTone(659, 0.18, "triangle", 0.15);
+      playTone(784, 0.18, "triangle", 0.3);
+      playTone(1046, 0.5, "triangle", 0.45);
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("sound-btn").textContent = soundOn ? "🔊 音: ON" : "🔇 音: OFF";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function loadRoster() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("inka_gold_roster_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) roster = parsed;
+        }
+      } catch (e) {
+        console.warn("Failed to load roster", e);
+      }
+      updateHomeRosterCount();
+    }
+
+    function saveRoster() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+      } catch (e) {
+        showToast("保存容量がいっぱいです。写真を減らしてください");
+      }
+      updateHomeRosterCount();
+    }
+
+    function updateHomeRosterCount() {
+      const span = document.getElementById("home-roster-count");
+      if (span) span.textContent = roster.length > 0 ? `（${roster.length}人登録済み）` : "";
+    }
+
+    function genId() {
+      return "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function displayName(member, fallbackIdx = 0) {
+      const n = (member && member.name) ? member.name.trim() : "";
+      return n || `P${fallbackIdx + 1}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderAvatarHtml(member, fallbackIdx = 0, sizeClass = "") {
+      const label = displayName(member, fallbackIdx);
+      if (member && member.photo) {
+        return `<div class="avatar ${sizeClass}"><img src="${member.photo}" alt="${escapeHtml(label)}"></div>`;
+      }
+      const shortLabel = label.length > 4 ? label.slice(0, 4) : label;
+      return `<div class="avatar ${sizeClass}">${escapeHtml(shortLabel)}</div>`;
+    }
+
+    function resizeImageFile(file, maxSize = 180, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+              if (w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+            } else {
+              if (h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function goHome() {
+      document.getElementById("round-badge").style.display = "none";
+      document.getElementById("reset-btn").style.display = "none";
+      document.getElementById("home-btn").style.display = "none";
+      updateHomeRosterCount();
+      showScreen("home-screen");
+    }
+
+    function goRoster() {
+      document.getElementById("round-badge").style.display = "none";
+      document.getElementById("reset-btn").style.display = "none";
+      document.getElementById("home-btn").style.display = "inline-block";
+      renderRosterList();
+      showScreen("roster-screen");
+    }
+
+    function goHowTo() {
+      document.getElementById("round-badge").style.display = "none";
+      document.getElementById("reset-btn").style.display = "none";
+      document.getElementById("home-btn").style.display = "inline-block";
+      renderCardPreview();
+      showScreen("howto-screen");
+    }
+
+    function goSetup() {
+      document.getElementById("round-badge").style.display = "none";
+      document.getElementById("reset-btn").style.display = "none";
+      document.getElementById("home-btn").style.display = "inline-block";
+      roster.forEach((m, i) => {
+        if (!(m.id in assignments)) {
+          assignments[m.id] = i % teamCount;
+        } else if (assignments[m.id] !== null && assignments[m.id] >= teamCount) {
+          assignments[m.id] = i % teamCount;
+        }
+      });
+      renderAssignArea();
+      showScreen("setup-screen");
+    }
+
+    // --- 名簿管理 ---
+    function renderRosterList() {
+      document.getElementById("roster-count-label").textContent = `登録人数：${roster.length}人`;
+      const container = document.getElementById("roster-list");
+      if (roster.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:26px; background:rgba(0,0,0,0.2); border-radius:14px; color:rgba(255,248,235,0.75);">
+            まだメンバーが登録されていません。<br>
+            「＋ 1人追加」「📷 写真まとめて登録」「📋 名前コピペ登録」「📂 JSON読み込み」から追加できます。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = roster.map((m, idx) => `
+        <div class="roster-card">
+          ${renderAvatarHtml(m, idx)}
+          <div class="roster-fields">
+            <input type="text" value="${escapeHtml(m.name)}" placeholder="P${idx + 1}（未入力OK）" maxlength="16"
+              onchange="updateMemberName('${m.id}', this.value)">
+            <div class="roster-card-actions">
+              <button class="mini-btn" onclick="triggerSinglePhoto('${m.id}')">📷 写真</button>
+              ${m.photo ? `<button class="mini-btn" onclick="clearMemberPhoto('${m.id}')">写真解除</button>` : ""}
+              <button class="mini-btn del" onclick="deleteRosterMember('${m.id}')">削除</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addRosterMember() {
+      roster.push({ id: genId(), name: "", photo: "" });
+      saveRoster();
+      renderRosterList();
+    }
+
+    function updateMemberName(id, val) {
+      const m = roster.find(x => x.id === id);
+      if (!m) return;
+      m.name = val.trim();
+      saveRoster();
+      renderRosterList();
+    }
+
+    function triggerSinglePhoto(id) {
+      photoTargetId = id;
+      const inp = document.getElementById("single-photo-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handleSinglePhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !photoTargetId) return;
+      const m = roster.find(x => x.id === photoTargetId);
+      if (!m) return;
+      try {
+        m.photo = await resizeImageFile(file);
+        saveRoster();
+        renderRosterList();
+        showToast("写真を設定しました");
+      } catch (e) {
+        showToast("写真の読み込みに失敗しました");
+      }
+      photoTargetId = null;
+    }
+
+    function clearMemberPhoto(id) {
+      const m = roster.find(x => x.id === id);
+      if (!m) return;
+      m.photo = "";
+      saveRoster();
+      renderRosterList();
+    }
+
+    function deleteRosterMember(id) {
+      roster = roster.filter(x => x.id !== id);
+      delete assignments[id];
+      saveRoster();
+      renderRosterList();
+    }
+
+    function clearAllRoster() {
+      if (roster.length === 0) return;
+      if (!confirm("登録した名簿をすべて削除しますか？")) return;
+      roster = [];
+      assignments = {};
+      saveRoster();
+      renderRosterList();
+      showToast("名簿をすべて削除しました");
+    }
+
+    function triggerBulkPhotos() {
+      const inp = document.getElementById("bulk-photo-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handleBulkPhotos(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      let added = 0;
+      for (const file of files) {
+        try {
+          const photo = await resizeImageFile(file);
+          const baseName = file.name.replace(/\.[^/.]+$/, "").trim();
+          roster.push({ id: genId(), name: baseName, photo });
+          added++;
+        } catch (e) {
+          console.warn("Skip file", file.name, e);
+        }
+      }
+      saveRoster();
+      renderRosterList();
+      showToast(`${added}人分の写真をまとめて登録しました`);
+    }
+
+    function togglePasteDrawer() {
+      document.getElementById("paste-drawer").classList.toggle("open");
+    }
+
+    function addFromPaste() {
+      const ta = document.getElementById("paste-textarea");
+      const lines = ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+      lines.forEach(line => roster.push({ id: genId(), name: line.slice(0, 16), photo: "" }));
+      ta.value = "";
+      saveRoster();
+      renderRosterList();
+      document.getElementById("paste-drawer").classList.remove("open");
+      showToast(`${lines.length}人を追加しました`);
+    }
+
+    function exportRosterJSON() {
+      if (roster.length === 0) {
+        showToast("書き出すメンバーがいません");
+        return;
+      }
+      const data = { version: 1, exportedAt: new Date().toISOString(), roster };
+      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kyushoku_members.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("名簿ファイル（JSON）を書き出しました");
+    }
+
+    function triggerImportJSON() {
+      const inp = document.getElementById("import-json-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.roster) ? parsed.roster : null);
+          if (!list) throw new Error("Invalid format");
+          roster = list.map(m => ({ id: m.id || genId(), name: m.name || "", photo: m.photo || "" }));
+          assignments = {};
+          saveRoster();
+          renderRosterList();
+          showToast(`${roster.length}人分の名簿を読み込みました`);
+        } catch (e) {
+          showToast("JSONファイルの読み込みに失敗しました");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- 遊び方画面（給食メニュー一覧） ---
+    function renderFoodSlotMiniCard(slot) {
+      const icon = slot.choices[0].icon;
+      const names = slot.choices.map(c => c.label).join(" / ");
+      return `
+        <div class="mini-card food ${slot.tier === "big" ? "big" : ""}">
+          <div class="m-icon">${icon}</div>
+          <div class="m-name">${escapeHtml(names)}</div>
+          <div class="m-val">+${slot.value}</div>
+        </div>
+      `;
+    }
+
+    function renderCardPreview() {
+      const foodCount = FOOD_SLOTS.length;
+      const trapCountTotal = 5 * trapsPerType;
+      const total = foodCount + trapCountTotal;
+      const foodPct = Math.round((foodCount / total) * 100);
+      const trapPct = 100 - foodPct;
+
+      document.getElementById("home-sub").textContent =
+        `おかわりするか、ごちそうさまか。ごちそうをねらえ！（全${total}枚）`;
+      document.getElementById("howto-title").textContent =
+        `🍽 給食カード全一覧（合計 ${total}枚）`;
+      document.getElementById("howto-gem-heading").textContent =
+        `🍛 給食メニュー（${foodCount}枚 ／ 出る確率 ${foodPct}%）`;
+      document.getElementById("howto-trap-heading").textContent =
+        `⚠ ハプニング（6種類から5種類 × 各${trapsPerType}枚 ＝ ${trapCountTotal}枚 ／ 出る確率 ${trapPct}%）`;
+
+      document.getElementById("preview-food-small").innerHTML =
+        FOOD_SLOTS.filter(f => f.tier === "small").map(renderFoodSlotMiniCard).join("");
+      document.getElementById("preview-food-mid").innerHTML =
+        FOOD_SLOTS.filter(f => f.tier === "mid").map(renderFoodSlotMiniCard).join("");
+      document.getElementById("preview-food-big").innerHTML =
+        FOOD_SLOTS.filter(f => f.tier === "big").map(renderFoodSlotMiniCard).join("");
+
+      document.getElementById("preview-traps").innerHTML = ALL_TRAPS.map(t => `
+        <div class="mini-card trap">
+          <div class="m-icon">${t.icon}</div>
+          <div style="font-size:0.82rem; margin-top:4px; line-height:1.2;">${t.label}</div>
+        </div>
+      `).join("");
+    }
+
+    // --- 設定画面 ---
+    function setTeamCount(count) {
+      teamCount = count;
+      document.querySelectorAll("#team-count-group button").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx + 2 === count);
+      });
+      roster.forEach((m, i) => {
+        if (assignments[m.id] !== null && assignments[m.id] >= teamCount) {
+          assignments[m.id] = i % teamCount;
+        }
+      });
+      renderAssignArea();
+    }
+
+    function setRoundCount(rounds) {
+      totalRounds = rounds;
+      document.querySelectorAll("#round-count-group button").forEach(btn => {
+        btn.classList.toggle("selected", btn.textContent.startsWith(String(rounds)));
+      });
+    }
+
+    function setTrapCount(count) {
+      trapsPerType = count;
+      document.querySelectorAll("#trap-count-group button").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx + 2 === count);
+      });
+      document.querySelectorAll("#howto-trap-toggle button").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx + 2 === count);
+      });
+      renderCardPreview();
+    }
+
+    function setMemberAssignment(memberId, teamIdx) {
+      assignments[memberId] = teamIdx;
+      renderAssignArea();
+    }
+
+    function autoDistributeTeams() {
+      if (roster.length === 0) return;
+      roster.forEach((m, i) => { assignments[m.id] = i % teamCount; });
+      renderAssignArea();
+      showToast("全員を均等に振り分けました");
+    }
+
+    function setAllAbsent() {
+      roster.forEach(m => { assignments[m.id] = null; });
+      renderAssignArea();
+    }
+
+    function renderAssignArea() {
+      const area = document.getElementById("assign-area");
+      if (roster.length === 0) {
+        area.innerHTML = `
+          <div style="text-align:center; padding:20px; background:rgba(0,0,0,0.22); border-radius:14px;">
+            名簿がまだ空です。このまま進むと、チーム名だけの通常モード（代表者なし）で遊べます。<br>
+            顔写真や順番を使いたい場合は、上の「👥 名簿を編集」から登録してください。
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = roster.map((m, idx) => {
+        const cur = assignments[m.id];
+        const isAbsent = cur === null || cur === undefined;
+        let buttonsHtml = "";
+        for (let t = 0; t < teamCount; t++) {
+          const active = cur === t;
+          const bgStyle = active ? `background:${DEFAULT_TEAMS[t].color};` : "";
+          buttonsHtml += `
+            <button class="team-pick-btn ${active ? "active" : ""}" style="${bgStyle}"
+              onclick="setMemberAssignment('${m.id}', ${t})">${DEFAULT_TEAMS[t].name.replace("チーム", "")}</button>
+          `;
+        }
+        buttonsHtml += `
+          <button class="team-pick-btn ${isAbsent ? "active" : ""}"
+            style="${isAbsent ? "background:#555;" : ""}"
+            onclick="setMemberAssignment('${m.id}', null)">休み</button>
+        `;
+        return `
+          <div class="assign-card ${isAbsent ? "absent" : ""}">
+            <div class="assign-top">
+              ${renderAvatarHtml(m, idx, "sm")}
+              <div class="assign-name">${escapeHtml(displayName(m, idx))}</div>
+            </div>
+            <div class="team-pick-row">${buttonsHtml}</div>
+          </div>
+        `;
+      }).join("");
+      area.innerHTML = `<div class="assign-list">${cardsHtml}</div>`;
+    }
+
+    // --- チーム確認・順番決め画面 ---
+    function goOrderScreen() {
+      orderedTeams = [];
+      tapSelections = {};
+      for (let t = 0; t < teamCount; t++) {
+        orderedTeams.push([]);
+        tapSelections[t] = [];
+      }
+      if (roster.length > 0) {
+        let totalAssigned = 0;
+        roster.forEach((m, idx) => {
+          const teamIdx = assignments[m.id];
+          if (teamIdx !== null && teamIdx !== undefined && teamIdx >= 0 && teamIdx < teamCount) {
+            orderedTeams[teamIdx].push({ id: m.id, name: displayName(m, idx), photo: m.photo || "" });
+            totalAssigned++;
+          }
+        });
+        if (totalAssigned === 0) showToast("参加するメンバーが選ばれていません（チームのみで進みます）");
+      }
+      renderOrderScreen();
+      showScreen("order-screen");
+    }
+
+    function updateOrderTeamName(teamIdx, val) { teamNames[teamIdx] = val; }
+
+    function moveMember(teamIdx, pos, delta) {
+      const list = orderedTeams[teamIdx];
+      const next = pos + delta;
+      if (next < 0 || next >= list.length) return;
+      [list[pos], list[next]] = [list[next], list[pos]];
+      tapSelections[teamIdx] = [];
+      renderOrderScreen();
+    }
+
+    function tapOrderMember(teamIdx, memberId) {
+      const list = orderedTeams[teamIdx];
+      let sel = tapSelections[teamIdx];
+      const existing = sel.indexOf(memberId);
+      if (existing !== -1) sel.splice(existing, 1);
+      else sel.push(memberId);
+
+      if (sel.length === list.length) {
+        orderedTeams[teamIdx] = sel.map(id => list.find(m => m.id === id));
+        tapSelections[teamIdx] = [];
+        playTone(660, 0.1, "sine", 0, 0.1);
+      } else {
+        playTone(440, 0.06, "sine", 0, 0.07);
+      }
+      renderOrderScreen();
+    }
+
+    function resetTapOrder(teamIdx) {
+      tapSelections[teamIdx] = [];
+      renderOrderScreen();
+    }
+
+    function renderOrderScreen() {
+      const grid = document.getElementById("order-teams-grid");
+      let html = "";
+      for (let t = 0; t < teamCount; t++) {
+        const color = DEFAULT_TEAMS[t].color;
+        const nameVal = teamNames[t] || DEFAULT_TEAMS[t].name;
+        const members = orderedTeams[t];
+        const sel = tapSelections[t] || [];
+
+        let membersHtml = "";
+        if (members.length === 0) {
+          membersHtml = `<div style="text-align:center; padding:12px; opacity:0.65; font-size:0.9rem;">メンバーなし（チームのみ）</div>`;
+        } else {
+          membersHtml = members.map((m, pos) => {
+            const tapIdx = sel.indexOf(m.id);
+            const showTapMode = sel.length > 0;
+            const numText = showTapMode ? (tapIdx !== -1 ? (tapIdx + 1) : "・") : (pos + 1);
+            const numClass = showTapMode && tapIdx === -1 ? "order-num unassigned" : "order-num";
+            return `
+              <div class="order-member-item ${tapIdx !== -1 ? "tapped" : ""}" onclick="tapOrderMember(${t}, '${m.id}')">
+                <div class="${numClass}">${numText}</div>
+                ${renderAvatarHtml(m, pos, "sm")}
+                <div class="order-member-name">${escapeHtml(m.name)}</div>
+                <div class="order-arrows" onclick="event.stopPropagation()">
+                  <button class="mini-btn" onclick="moveMember(${t}, ${pos}, -1)">↑</button>
+                  <button class="mini-btn" onclick="moveMember(${t}, ${pos}, 1)">↓</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        html += `
+          <div class="order-team-col" style="border-top-color:${color};">
+            <input type="text" value="${escapeHtml(nameVal)}" maxlength="12"
+              onchange="updateOrderTeamName(${t}, this.value)" placeholder="${DEFAULT_TEAMS[t].name}">
+            ${sel.length > 0 ? `<button class="mini-btn" onclick="resetTapOrder(${t})">タップ順をキャンセル</button>` : ""}
+            ${membersHtml}
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    // --- ゲーム本体 ---
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickActiveTrapsForGame() {
+      // 6種類のハプニングからランダムに5種類を選択
+      activeTraps = shuffleArray(ALL_TRAPS).slice(0, 5);
+    }
+
+    function buildDeck() {
+      const cards = [];
+      // 各枠の複数候補からランダムに1つ選んで山札へ
+      FOOD_SLOTS.forEach(slot => {
+        const chosen = slot.choices[Math.floor(Math.random() * slot.choices.length)];
+        cards.push({
+          type: "treasure",
+          value: slot.value,
+          icon: chosen.icon,
+          label: chosen.label,
+          tier: slot.tier
+        });
+      });
+      // このゲームで選ばれた5種類のハプニングを各 trapsPerType 枚ずつ追加
+      activeTraps.forEach(t => {
+        for (let i = 0; i < trapsPerType; i++) {
+          cards.push({ type: "trap", id: t.id, icon: t.icon, label: t.label });
+        }
+      });
+      return shuffleArray(cards);
+    }
+
+    function startGame() {
+      getAudioCtx();
+      pickActiveTrapsForGame();
+      teams = [];
+      for (let i = 0; i < teamCount; i++) {
+        const customName = (teamNames[i] && teamNames[i].trim()) ? teamNames[i].trim() : DEFAULT_TEAMS[i].name;
+        const members = (orderedTeams[i] && orderedTeams[i].length > 0) ? [...orderedTeams[i]] : [];
+        teams.push({
+          id: i,
+          name: customName,
+          color: DEFAULT_TEAMS[i].color,
+          members,
+          repIdx: 0,
+          safe: 0,
+          temp: 0,
+          status: "exploring",
+          choice: null
+        });
+      }
+      currentRound = 1;
+      leftoverGems = 0;
+      document.getElementById("round-badge").style.display = "inline-block";
+      document.getElementById("reset-btn").style.display = "inline-block";
+      document.getElementById("home-btn").style.display = "inline-block";
+      showScreen("game-screen");
+      initRound();
+    }
+
+    function initRound() {
+      deck = buildDeck();
+      drawnTraps = {};
+      history = [];
+      phase = "firstDraw";
+
+      teams.forEach(t => {
+        t.temp = 0;
+        t.status = "exploring";
+        t.choice = null;
+      });
+
+      document.getElementById("round-badge").textContent = `第 ${currentRound} / ${totalRounds} ラウンド`;
+      setCardDisplay("default", "🍽️", "", "カードをめくって\nいただきます！");
+      const carryText = leftoverGems > 0 ? `（前のラウンドから おかわり待ち ${leftoverGems}点 を持ち越し中！）` : "";
+      setMessage(`第${currentRound}ラウンド開始！${carryText}「最初のメニューをめくる」を押してね！`);
+      updateMainButton();
+      renderStatus();
+      renderTeams();
+      renderHistory();
+    }
+
+    function setCardDisplay(style, icon, value, label = "", animateFlip = false) {
+      const el = document.getElementById("card-display");
+      el.className = "card-display" + (style !== "default" ? " " + style : "");
+      if (animateFlip) {
+        void el.offsetWidth;
+        el.classList.add("flip-in");
+      }
+      el.innerHTML = `
+        <div class="card-icon">${icon}</div>
+        ${value !== "" ? `<div class="card-value">${value}</div>` : ""}
+        ${label !== "" ? `<div class="card-label">${escapeHtml(label).replace(/\n/g, "<br>")}</div>` : ""}
+      `;
+    }
+
+    function setMessage(text) {
+      document.getElementById("message-box").textContent = text;
+    }
+
+    function renderStatus() {
+      const trapDiv = document.getElementById("trap-alert-list");
+      const keys = Object.keys(drawnTraps);
+      if (keys.length === 0) {
+        trapDiv.innerHTML = "<span>出ているハプニング：なし</span>";
+      } else {
+        trapDiv.innerHTML = "<span>出ているハプニング：</span>" + keys.map(id => {
+          const t = activeTraps.find(x => x.id === id) || ALL_TRAPS.find(x => x.id === id);
+          return `<span class="trap-chip">${t.icon} ${t.label}</span>`;
+        }).join("");
+      }
+      document.getElementById("pool-info").innerHTML =
+        `🍽 おかわり待ち（単独でごちそうさまなら総取り！）: <span class="pool-num">${leftoverGems}</span>`;
+
+      const foodRemain = deck.filter(c => c.type === "treasure").length;
+      const trapRemain = deck.filter(c => c.type === "trap").length;
+      document.getElementById("deck-count-tag").textContent =
+        `🍛 ${foodRemain} / ⚠ ${trapRemain}（計${deck.length}枚）`;
+    }
+
+    function renderHistory() {
+      const bar = document.getElementById("history-bar");
+      bar.innerHTML = history.map(c =>
+        c.type === "treasure"
+          ? `<span class="history-pill">${c.icon}${c.value}</span>`
+          : `<span class="history-pill" style="border:1px solid #ff9f1c;">${c.icon}${c.label}</span>`
+      ).join("");
+      bar.scrollLeft = bar.scrollWidth;
+    }
+
+    function skipRep(teamId) {
+      const t = teams[teamId];
+      if (!t || t.members.length <= 1) return;
+      t.repIdx = (t.repIdx + 1) % t.members.length;
+      playTone(480, 0.06, "sine", 0, 0.07);
+      renderTeams();
+    }
+
+    function selectChoice(teamId, choice) {
+      if (phase !== "choosing") return;
+      const t = teams[teamId];
+      if (!t || t.status !== "exploring") return;
+      t.choice = choice;
+      playTone(choice === "go" ? 520 : 380, 0.08, "sine", 0, 0.09);
+      renderTeams();
+      updateMainButton();
+    }
+
+    function renderTeams() {
+      const grid = document.getElementById("teams-grid");
+      const backCount = teams.filter(x => x.status === "exploring" && x.choice === "back").length;
+
+      grid.innerHTML = teams.map(t => {
+        const cardClass = t.status === "returned" ? "returned" : (t.status === "busted" ? "busted" : "");
+        let repHtml = "";
+        if (t.members && t.members.length > 0 && t.status === "exploring") {
+          const rep = t.members[t.repIdx % t.members.length];
+          repHtml = `
+            <div class="rep-box">
+              ${renderAvatarHtml(rep, t.repIdx, "sm")}
+              <div class="rep-info">
+                <div class="rep-label">今回の代表（${(t.repIdx % t.members.length) + 1}/${t.members.length}）</div>
+                <div class="rep-name">${escapeHtml(rep.name)}</div>
+              </div>
+              ${t.members.length > 1 ? `<button class="skip-btn" onclick="skipRep(${t.id})">⏭ 次へ</button>` : ""}
+            </div>
+          `;
+        }
+
+        let actionHtml = "";
+        let previewHtml = "";
+        let bonusIfReturn = 0;
+
+        if (t.status === "exploring") {
+          const effectiveBackCount = t.choice === "back" ? backCount : backCount + 1;
+          bonusIfReturn = Math.floor(leftoverGems / effectiveBackCount);
+          const gainIfReturn = t.temp + bonusIfReturn;
+          previewHtml = `<div class="return-preview">今ごちそうさまなら ${gainIfReturn}点獲得</div>`;
+        }
+
+        if (t.status === "exploring" && (phase === "choosing" || phase === "firstDraw")) {
+          const disabledAttr = phase === "firstDraw" ? "disabled" : "";
+          const bonusBadge = leftoverGems > 0
+            ? `<span class="solo-bonus-tag">戻れば+${bonusIfReturn}点</span>`
+            : "";
+          actionHtml = `
+            <div class="choice-buttons">
+              <button class="choice-btn go ${t.choice === "go" ? "selected" : ""}" ${disabledAttr} onclick="selectChoice(${t.id}, 'go')"><span>おかわり！</span></button>
+              <button class="choice-btn back ${t.choice === "back" ? "selected" : ""}" ${disabledAttr} onclick="selectChoice(${t.id}, 'back')"><span>ごちそうさま</span>${bonusBadge}</button>
+            </div>
+          `;
+        } else if (t.status === "returned") {
+          actionHtml = `<div class="state-banner returned">🙏 ごちそうさま！（ゲット！）</div>`;
+        } else if (t.status === "busted") {
+          actionHtml = `<div class="state-banner busted">💥 ギブアップ！（0点）</div>`;
+        } else {
+          actionHtml = `<div class="state-banner">ドキドキ…</div>`;
+        }
+
+        return `
+          <div class="team-card ${cardClass}" style="border-top: 6px solid ${t.color};">
+            <div class="team-header">
+              <span class="team-name-wrap">
+                <span class="color-dot" style="background:${t.color};"></span>
+                ${escapeHtml(t.name)}
+              </span>
+            </div>
+            ${repHtml}
+            <div class="team-scores">
+              <div class="team-score-row">
+                <div>食べた数 <span class="score-num score-safe">${t.safe}</span></div>
+                <div>お皿の上 <span class="score-num score-temp">${t.temp}</span></div>
+              </div>
+              ${previewHtml}
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateMainButton() {
+      const btn = document.getElementById("main-action-btn");
+      btn.classList.remove("next-round");
+      btn.disabled = false;
+
+      if (phase === "firstDraw") {
+        btn.textContent = "最初のメニューをめくる！";
+      } else if (phase === "choosing") {
+        const undecidedCount = teams.filter(t => t.status === "exploring" && t.choice === null).length;
+        if (undecidedCount > 0) {
+          btn.textContent = `おかわり・ごちそうさまをえらんでね（残り ${undecidedCount}チーム）`;
+          btn.disabled = true;
+        } else {
+          btn.textContent = "結果オープン ＆ 次のメニュー！";
+        }
+      } else if (phase === "suspense") {
+        btn.textContent = "めくり中…";
+        btn.disabled = true;
+      } else if (phase === "roundEnd") {
+        btn.classList.add("next-round");
+        btn.textContent = currentRound < totalRounds ? `第 ${currentRound + 1} ラウンドへ進む！` : "🏆 結果発表へ！";
+      }
+    }
+
+    function handleMainAction() {
+      getAudioCtx();
+      if (phase === "firstDraw") {
+        drawNextCard();
+      } else if (phase === "choosing") {
+        const undecidedCount = teams.filter(t => t.status === "exploring" && t.choice === null).length;
+        if (undecidedCount > 0) return;
+        resolveChoicesAndDraw();
+      } else if (phase === "roundEnd") {
+        if (currentRound < totalRounds) {
+          currentRound++;
+          initRound();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function advanceRepsForContinuingTeams() {
+      teams.forEach(t => {
+        if (t.status === "exploring" && t.members && t.members.length > 1) {
+          t.repIdx = (t.repIdx + 1) % t.members.length;
+        }
+      });
+    }
+
+    function resolveChoicesAndDraw() {
+      const returningTeams = teams.filter(t => t.status === "exploring" && t.choice === "back");
+      let bonusPerTeam = 0;
+
+      if (returningTeams.length > 0) {
+        playReturnSound();
+        bonusPerTeam = Math.floor(leftoverGems / returningTeams.length);
+        leftoverGems = leftoverGems % returningTeams.length;
+        returningTeams.forEach(t => {
+          t.safe += t.temp + bonusPerTeam;
+          t.temp = 0;
+          t.status = "returned";
+          if (t.members && t.members.length > 1) {
+            t.repIdx = (t.repIdx + 1) % t.members.length;
+          }
+        });
+      }
+
+      const stillExploring = teams.filter(t => t.status === "exploring");
+      if (stillExploring.length === 0) {
+        phase = "roundEnd";
+        const carryMsg = leftoverGems > 0
+          ? `（おかわり待ち ${leftoverGems}点 は次のラウンドへ持ち越し！）`
+          : "";
+        const msg = returningTeams.map(t => t.name).join("・") + ` がごちそうさま！ラウンド終了！${carryMsg}`;
+        setCardDisplay("treasure", "🙏", "全員終了", "ごちそうさま！", true);
+        setMessage(msg);
+        renderStatus();
+        renderTeams();
+        updateMainButton();
+        return;
+      }
+
+      advanceRepsForContinuingTeams();
+
+      renderStatus();
+      renderTeams();
+      const returnText = returningTeams.length > 0
+        ? `${returningTeams.map(t => t.name).join("・")} ごちそうさま！（おかわり待ち +${bonusPerTeam}） `
+        : "";
+      drawNextCard(returnText);
+    }
+
+    function drawNextCard(prefixMsg = "") {
+      phase = "suspense";
+      updateMainButton();
+      renderTeams();
+      setCardDisplay("suspense", "🍽️", "…", "なにが出るかな？");
+      setMessage(prefixMsg + "ドキドキ… 次のメニューをめくっています！");
+      playDrumBeat();
+
+      setTimeout(() => {
+        if (deck.length === 0) {
+          phase = "roundEnd";
+          setMessage("メニューがなくなりました！ラウンド終了！");
+          updateMainButton();
+          return;
+        }
+
+        const card = deck.pop();
+        history.push(card);
+        const exploringTeams = teams.filter(t => t.status === "exploring");
+
+        if (card.type === "treasure") {
+          playGemSound();
+          const share = Math.floor(card.value / exploringTeams.length);
+          const rem = card.value % exploringTeams.length;
+          exploringTeams.forEach(t => {
+            t.temp += share;
+            t.choice = null;
+          });
+          leftoverGems += rem;
+          const cardStyle = card.tier === "big" ? "treasure-big" : "treasure";
+          setCardDisplay(cardStyle, card.icon, `+${card.value}`, card.label, true);
+          setMessage(`${prefixMsg}${card.label} ${card.value}点 → ${share}点ずつ（おかわり待ち ${rem}点）`);
+          phase = "choosing";
+        } else {
+          if (drawnTraps[card.id]) {
+            playBurstSound();
+            exploringTeams.forEach(t => {
+              t.temp = 0;
+              t.status = "busted";
+              t.choice = null;
+            });
+            setCardDisplay("trap-burst", card.icon, "ギブアップ！", `${card.label}が2回目！`, true);
+            setMessage(`💥 うわー！${card.label}が2回目！残ったチームはお皿の給食0点…`);
+            phase = "roundEnd";
+          } else {
+            drawnTraps[card.id] = true;
+            playWarnSound();
+            exploringTeams.forEach(t => t.choice = null);
+            setCardDisplay("trap-warn", card.icon, "注意！", `${card.label}（あと1回でギブアップ）`, true);
+            setMessage(`${prefixMsg}⚠ ${card.label}！同じハプニングが2回出るとギブアップだよ！`);
+            phase = "choosing";
+          }
+        }
+
+        renderStatus();
+        renderHistory();
+        renderTeams();
+        updateMainButton();
+      }, 750);
+    }
+
+    function showResults() {
+      playFanfare();
+      const sorted = [...teams].sort((a, b) => b.safe - a.safe);
+      const list = document.getElementById("ranking-list");
+      list.innerHTML = sorted.map((t, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "4️⃣";
+        return `
+          <div class="rank-row ${idx === 0 ? "first" : ""}">
+            <span>${medal} <span class="color-dot" style="display:inline-block;vertical-align:middle;background:${t.color};margin:0 6px;"></span>${escapeHtml(t.name)}</span>
+            <span style="color:var(--gold);">🍽 ${t.safe} 点</span>
+          </div>
+        `;
+      }).join("");
+      showScreen("result-screen");
+    }
+
+    loadRoster();
+    renderCardPreview();
+  </script>
+</body>
+</html>
